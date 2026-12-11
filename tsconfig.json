@@ -12,6 +12,7 @@
             "@body/*": ["./src/components/body/*"],
             "@footer/*": ["./src/components/footer/*"],
             "@header/*": ["./src/components/header/*"],
+            "@data/*": ["./src/data/*"],
         }
     },
     "include": ["src"],

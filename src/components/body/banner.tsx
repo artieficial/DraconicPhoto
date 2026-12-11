@@ -1,12 +1,38 @@
-import Container from 'react-bootstrap/Container'
-import Image from 'react-bootstrap/Image';
+import { useEffect, useState } from 'react';
 
-const Banner = () => {
+const CAROUSEL_INTERVAL_MS = 15_000;
+
+interface BannerProps {
+    /** One image shows a still header; two or more cross-fade every 15 seconds. */
+    images: string[];
+}
+
+const Banner = ({ images }: BannerProps) => {
+    const [active, setActive] = useState(0);
+
+    useEffect(() => {
+        setActive(0);
+        if (images.length < 2) return;
+        const timer = window.setInterval(
+            () => setActive(index => (index + 1) % images.length),
+            CAROUSEL_INTERVAL_MS,
+        );
+        return () => window.clearInterval(timer);
+    }, [images]);
+
     return (
-        <div className="vh-100 vw-100 overflow-hidden z-0">
-            <Image className="banner" src="assets/images/banner.jpg" alt="Banner" fluid/>
+        <div className="banner-wrapper vh-100 w-100 overflow-hidden z-0 position-relative">
+            {images.map((src, index) => (
+                <img
+                    key={`${src}-${index}`}
+                    className={`banner banner-slide ${index === active ? 'active' : ''}`}
+                    src={src}
+                    alt=""
+                    aria-hidden={index !== active}
+                />
+            ))}
         </div>
     );
-}
+};
 
 export default Banner;

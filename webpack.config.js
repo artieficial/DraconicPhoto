@@ -27,6 +27,17 @@ module.exports = {
         test: /\.(png|jpe?g|gif|svg)$/i, // Match common image file types
         type: "asset/resource", // Tells Webpack to emit the file and return the URL
       },
+      {
+        test: /\.(woff2?|eot|ttf|otf)$/i, // Icon fonts (bootstrap-icons)
+        type: "asset/resource",
+        generator: { filename: "assets/fonts/[name][ext]" },
+      },
+      {
+        // Swaps the placeholder in src/data/imageSizes.ts for the real size of every image
+        // under assets/images. Listed after ts-loader so it runs first.
+        test: /src[\\/]data[\\/]imageSizes\.ts$/,
+        use: path.resolve(__dirname, "loaders/image-sizes-loader.js"),
+      },
     ],
   },
   resolve: {
