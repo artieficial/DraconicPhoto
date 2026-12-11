@@ -6,7 +6,10 @@
     <!-- Resolve relative paths (assets/..., scripts) from the site root, so they still work on
          nested pages such as /album/<id>/. -->
     <base href="/">
-    <title>Draconic Photo</title>
+    <!-- Title, description, canonical link and share preview tags are filled in per page by
+         webpack.config.js (see "Search and share previews" there). -->
+    <title><%= htmlWebpackPlugin.options.title %></title>
+    <% if (htmlWebpackPlugin.options.canonical) { %><link rel="canonical" href="<%= htmlWebpackPlugin.options.canonical %>"><% } %>
 </head>
 <link
   rel="stylesheet"

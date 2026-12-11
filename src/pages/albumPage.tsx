@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 import Banner from '@body/banner';
@@ -13,6 +13,11 @@ const AlbumPage = () => {
         () => (album ? [{ src: album.header ?? album.cover, offset: album.headerOffset }] : []),
         [album],
     );
+
+    // Built pages already have this title; this keeps it right when moving between pages.
+    useEffect(() => {
+        if (album) document.title = `${album.name} · Draconic Photo`;
+    }, [album]);
 
     if (!album) return <NotFound />;
 
