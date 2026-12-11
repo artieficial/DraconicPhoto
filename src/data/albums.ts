@@ -6,7 +6,7 @@ import imageSizes from './imageSizes';
  * Paths are relative to the site root (e.g. "assets/images/albums/foo/01.jpg").
  */
 
-import { AnthroconCypressPeople, CommunicationsHillPeople, Person, PetalsAndScalesPeople, UnionSquarePeople } from '@data/people';
+import { AnthroconCypressPeople, CommunicationsHillPeople, DoloresParkPeople, Person, PetalsAndScalesPeople, UnionSquarePeople } from '@data/people';
 
 export interface Photo {
     src: string;
@@ -101,7 +101,7 @@ export const albums: Album[] = [
         headerOffset: 67,
         month: 8,
         year: 2026,
-        photos: createAlbum('dolores-park', 'dolores-park-', 16, [[]]),
+        photos: createAlbum('dolores-park', 'dolores-park-', 16, DoloresParkPeople),
     },
     {
         id: 'anthrocon-cypress-album',
