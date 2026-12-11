@@ -9,7 +9,10 @@ import NotFound from './notFound';
 const AlbumPage = () => {
     const { id } = useParams();
     const album = findAlbum(id);
-    const headerImages = useMemo(() => (album ? [album.header ?? album.cover] : []), [album]);
+    const headerImages = useMemo(
+        () => (album ? [{ src: album.header ?? album.cover, offset: album.headerOffset }] : []),
+        [album],
+    );
 
     if (!album) return <NotFound />;
 

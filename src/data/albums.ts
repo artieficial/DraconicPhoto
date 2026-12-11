@@ -36,6 +36,12 @@ export interface Album {
     coverOffset?: number;
     /** Full-screen header image on the album page. Defaults to the cover. */
     header?: string;
+    /**
+     * Which part of the header image shows when the screen is too narrow to fit all of it
+     * (phones held upright), from 0 (left edge) to 100 (right edge). Defaults to 50, the
+     * middle. Wide screens show the full width, so it has no effect there.
+     */
+    headerOffset?: number;
     /** 1–12 */
     month: number;
     year: number;
@@ -43,26 +49,22 @@ export interface Album {
 }
 
 /**
+ * A full-screen header image: either just its path, or its path plus `offset`, which part
+ * shows when the screen is too narrow for all of it, from 0 (left edge) to 100 (right edge).
+ * Defaults to 50. For example: { src: 'assets/images/banner.jpg', offset: 30 }.
+ */
+export type HeaderImage = string | { src: string; offset?: number };
+
+/**
  * Images for the home page header. One image shows a still header; two or more
  * turn it into a carousel that advances every 15 seconds.
  */
-export const featuredImages: string[] = [
-    'assets/images/banner.jpg',
+export const featuredImages: HeaderImage[] = [
+    {
+        src: 'assets/images/banner.jpg',
+        offset: 25,
+    },
 ];
-
-// Sample content: replace with your own albums.
-const sample = 'assets/images/banner.jpg';
-const samplePhotos = (count: number): Photo[] =>
-    Array.from({ length: count }, (_, i) => ({
-        src: sample,
-        alt: `Sample photo ${i + 1}`,
-        people: i % 2 === 0
-            ? [
-                { name: 'Example Person', link: 'https://instagram.com/' },
-                { name: 'Another Person', link: 'https://bsky.app/' },
-            ]
-            : undefined,
-    }));
 
 const createAlbum = (folder: string, prefix: string, count: number, people: Person[][]): Photo[] =>
     Array.from({ length: count }, (_, i) => ({
@@ -86,6 +88,7 @@ export const albums: Album[] = [
         name: 'Communications Hill',
         cover: 'assets/images/albums/communications-hill/communications-hill-23.jpg',
         coverOffset: 10,
+        headerOffset: 65,
         month: 9,
         year: 2026,
         photos: createAlbum('communications-hill', 'communications-hill-', 28, CommunicationsHillPeople),
@@ -95,6 +98,7 @@ export const albums: Album[] = [
         name: 'Dolores Park',
         cover: 'assets/images/albums/dolores-park/dolores-park-4.jpg',
         coverOffset: 10,
+        headerOffset: 67,
         month: 8,
         year: 2026,
         photos: createAlbum('dolores-park', 'dolores-park-', 16, [[]]),
@@ -103,6 +107,7 @@ export const albums: Album[] = [
         id: 'anthrocon-cypress-album',
         name: 'Anthrocon Photoshoot',
         cover: 'assets/images/albums/anthrocon-cypress/anthrocon-cypress-6.jpg',
+        headerOffset: 49,
         month: 7,
         year: 2026,
         photos: createAlbum('anthrocon-cypress', 'anthrocon-cypress-', 11, AnthroconCypressPeople),
@@ -112,6 +117,7 @@ export const albums: Album[] = [
         name: 'Petals and Scales',
         cover: 'assets/images/albums/petals-and-scales/petals-and-scales-14.jpg',
         coverOffset: 0,
+        headerOffset: 80,
         month: 1,
         year: 2026,
         photos: createAlbum('petals-and-scales', 'petals-and-scales-', 19, PetalsAndScalesPeople),

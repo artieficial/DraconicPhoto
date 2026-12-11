@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Photo, photoSize } from '@data/albums';
 import { TabSide } from '@/components/albums/albumTile';
+import { useSwipeReveal } from '@/components/revealTile/useSwipeReveal';
 
 interface GalleryTileProps {
     photo: Photo;
@@ -17,7 +18,8 @@ interface GalleryTileProps {
  *
  * Styled like the album tiles on the home page: hovering pulls the photo back from one side,
  * uncovering who is in it (links to their social media) underneath. Photos with nothing to
- * show stay put. Clicking the photo opens it in the lightbox.
+ * show stay put. On touch screens a sideways swipe opens and closes the details instead (see
+ * useSwipeReveal). Clicking the photo opens it in the lightbox.
  */
 const GalleryTile = ({ photo, tabSide = 'right', inLightbox, onOpen }: GalleryTileProps) => {
     const tileRef = useRef<HTMLDivElement>(null);
@@ -56,11 +58,12 @@ const GalleryTile = ({ photo, tabSide = 'right', inLightbox, onOpen }: GalleryTi
 
     const people = photo.people ?? [];
     const hasDetails = people.length > 0 || !!photo.description;
+    const revealed = useSwipeReveal(tileRef, tabSide, hasDetails);
 
     return (
         <div
             ref={tileRef}
-            className={`reveal-tile gallery-tile reveal-${tabSide} ${hasDetails ? 'revealable' : ''}`}
+            className={`reveal-tile gallery-tile reveal-${tabSide} ${hasDetails ? 'revealable' : ''} ${revealed ? 'revealed' : ''}`}
             style={{ aspectRatio }}
         >
             {hasDetails && (

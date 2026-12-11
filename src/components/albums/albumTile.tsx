@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Album, formatAlbumDate } from '@data/albums';
+import { useSwipeReveal } from '@/components/revealTile/useSwipeReveal';
 
 export type TabSide = 'left' | 'right';
 
@@ -12,12 +14,17 @@ interface AlbumTileProps {
 
 /**
  * Hovering the tile pulls the photo back from the chosen side (it keeps its rounded corners),
- * uncovering the album name and date underneath, and blurs and zooms the photo.
+ * uncovering the album name and date underneath, and blurs and zooms the photo. On touch
+ * screens a sideways swipe does the same (see useSwipeReveal).
  */
-const AlbumTile = ({ album, tabSide = 'right' }: AlbumTileProps) => (
-    <Link
+const AlbumTile = ({ album, tabSide = 'right' }: AlbumTileProps) => {
+    const tileRef = useRef<HTMLAnchorElement>(null);
+    const revealed = useSwipeReveal(tileRef, tabSide);
+
+    return <Link
+        ref={tileRef}
         to={`/album/${album.id}`}
-        className={`reveal-tile revealable album-tile reveal-${tabSide}`}
+        className={`reveal-tile revealable album-tile reveal-${tabSide} ${revealed ? 'revealed' : ''}`}
         aria-label={`${album.name}, ${formatAlbumDate(album)}`}
     >
         <div className="reveal-tile-panel" aria-hidden>
@@ -33,7 +40,7 @@ const AlbumTile = ({ album, tabSide = 'right' }: AlbumTileProps) => (
                 style={{ objectPosition: `center ${album.coverOffset ?? 50}%` }}
             />
         </div>
-    </Link>
-);
+    </Link>;
+};
 
 export default AlbumTile;
