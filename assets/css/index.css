@@ -115,6 +115,8 @@ html::-webkit-scrollbar {
  * hover the photo pulls back from one side, keeping all four rounded corners, so the
  * description looks like it was underneath the photo all along. Add `revealable` to enable
  * the reveal, and `reveal-right` / `reveal-left` for the side the description is on.
+ * Touch screens have no hover: there the panel opens on a swipe, which adds `revealed`
+ * (see useSwipeReveal.ts).
  *
  * The photo frame animates its width (overflow + border-radius + box-shadow) rather than a
  * clip-path under a filter: re-filtering a clipped layer every frame made tiles flicker.
@@ -134,6 +136,9 @@ html::-webkit-scrollbar {
   background: #2b3035;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+
+/* Sideways finger movement on a tile is a swipe for its panel, not a page gesture. */
+.reveal-tile.revealable { touch-action: pan-y pinch-zoom; }
 
 .reveal-tile-photo {
   position: absolute;
@@ -183,23 +188,28 @@ html::-webkit-scrollbar {
 .reveal-right .reveal-tile-panel { right: 0; transform: translateX(-1.5rem); }
 .reveal-left .reveal-tile-panel { left: 0; transform: translateX(1.5rem); }
 
-.reveal-tile.revealable:is(:hover, :focus-visible, :focus-within) .reveal-tile-photo {
+/* Open: swiped open (touch), keyboard focus, or (with a mouse) hovered. Hover and focus-within
+   only count with a mouse, as touch screens fake a hover on tap and focus tapped links. */
+.reveal-tile.revealable:is(.revealed, :focus-visible) .reveal-tile-photo {
   width: calc(100% - var(--panel-width));
   box-shadow: 0 0 14px rgba(0, 0, 0, 0.5);
 }
 
-.reveal-tile.revealable:is(:hover, :focus-visible, :focus-within) .reveal-tile-panel {
+.reveal-tile.revealable:is(.revealed, :focus-visible) .reveal-tile-panel {
   opacity: 1;
   transform: translateX(0);
 }
 
-/* Touch screens have no hover: show the description all the time. */
-@media (hover: none) {
-  .reveal-tile.revealable .reveal-tile-photo {
+@media (hover: hover) {
+  .reveal-tile.revealable:is(:hover, :focus-within) .reveal-tile-photo {
     width: calc(100% - var(--panel-width));
     box-shadow: 0 0 14px rgba(0, 0, 0, 0.5);
   }
-  .reveal-tile.revealable .reveal-tile-panel { opacity: 1; transform: none; }
+
+  .reveal-tile.revealable:is(:hover, :focus-within) .reveal-tile-panel {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -215,9 +225,16 @@ html::-webkit-scrollbar {
   aspect-ratio: 3 / 1;
 }
 
-.album-tile:is(:hover, :focus-visible) .reveal-tile-image {
+.album-tile:is(.revealed, :focus-visible) .reveal-tile-image {
   transform: scale(1.06);
   filter: blur(4px);
+}
+
+@media (hover: hover) {
+  .album-tile:hover .reveal-tile-image {
+    transform: scale(1.06);
+    filter: blur(4px);
+  }
 }
 
 /* ---------- Contact ---------- */
@@ -311,14 +328,9 @@ html::-webkit-scrollbar {
 .lightbox-image {
   position: fixed;
   object-fit: cover;
-  border-radius: 0.75rem;
   cursor: default;
-  transition:
-    top var(--lightbox-duration) ease,
-    left var(--lightbox-duration) ease,
-    width var(--lightbox-duration) ease,
-    height var(--lightbox-duration) ease,
-    border-radius var(--lightbox-duration) ease;
+  /* Laid out at its open size and moved only by transform (set in lightbox.tsx), so the photo
+     is drawn once at full quality and doesn't re-sharpen when the animation ends. */
+  transform-origin: 0 0;
+  will-change: transform;
 }
-
-.lightbox.open .lightbox-image { border-radius: 0.25rem; }
