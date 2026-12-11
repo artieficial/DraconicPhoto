@@ -111,7 +111,7 @@ export const albums: Album[] = [
         id: 'petals-and-scales-album',
         name: 'Petals and Scales',
         cover: 'assets/images/albums/petals-and-scales/petals-and-scales-14.jpg',
-        coverOffset: -10,
+        coverOffset: 0,
         month: 1,
         year: 2026,
         photos: createAlbum('petals-and-scales', 'petals-and-scales-', 19, PetalsAndScalesPeople),

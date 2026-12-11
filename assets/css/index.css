@@ -311,14 +311,9 @@ html::-webkit-scrollbar {
 .lightbox-image {
   position: fixed;
   object-fit: cover;
-  border-radius: 0.75rem;
   cursor: default;
-  transition:
-    top var(--lightbox-duration) ease,
-    left var(--lightbox-duration) ease,
-    width var(--lightbox-duration) ease,
-    height var(--lightbox-duration) ease,
-    border-radius var(--lightbox-duration) ease;
+  /* Laid out at its open size and moved only by transform (set in lightbox.tsx), so the photo
+     is drawn once at full quality and doesn't re-sharpen when the animation ends. */
+  transform-origin: 0 0;
+  will-change: transform;
 }
-
-.lightbox.open .lightbox-image { border-radius: 0.25rem; }

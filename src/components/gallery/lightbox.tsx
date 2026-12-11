@@ -1,4 +1,4 @@
-import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const ANIMATION_MS = 400;
@@ -11,15 +11,14 @@ interface LightboxProps {
     onClosed: () => void;
 }
 
-const rectStyle = (rect: DOMRect): CSSProperties => ({
-    top: rect.top,
-    left: rect.left,
-    width: rect.width,
-    height: rect.height,
-});
+interface Box { top: number; left: number; width: number; height: number }
+
+/** Corner rounding on screen: rounded like the tile at the start, nearly square when open. */
+const TILE_RADIUS = 12;
+const OPEN_RADIUS = 4;
 
 /** Fits the photo in the space below the header, which stays on top of the lightbox. */
-const fullscreenStyle = (image: HTMLImageElement): CSSProperties => {
+const fullscreenBox = (image: HTMLImageElement): Box => {
     const headerHeight = (document.querySelector('.navbar') as HTMLElement | null)?.offsetHeight ?? 0;
     const availableHeight = window.innerHeight - headerHeight;
     const maxWidth = window.innerWidth * 0.92;
@@ -36,65 +35,95 @@ const fullscreenStyle = (image: HTMLImageElement): CSSProperties => {
 };
 
 /**
+ * Places the image, which is laid out at its full `open` size, over `box` on screen using
+ * only a transform. Its pixels are drawn once at full size and merely scaled while it moves,
+ * so nothing is redrawn (and nothing visibly sharpens) when an animation ends.
+ */
+const placeOver = (image: HTMLImageElement, open: Box, box: Box, radius: number) => {
+    const scaleX = box.width / open.width;
+    const scaleY = box.height / open.height;
+    image.style.transform =
+        `translate(${box.left - open.left}px, ${box.top - open.top}px) scale(${scaleX}, ${scaleY})`;
+    // Rounding is scaled along with the image, so divide it back out to keep it even on screen.
+    image.style.borderRadius = `${radius / scaleX}px / ${radius / scaleY}px`;
+};
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const mixBox = (a: Box, b: Box, t: number): Box => ({
+    top: mix(a.top, b.top, t),
+    left: mix(a.left, b.left, t),
+    width: mix(a.width, b.width, t),
+    height: mix(a.height, b.height, t),
+});
+
+/**
  * Animates a gallery image from its tile to nearly full screen. Clicking outside the
  * image, scrolling, or pressing Escape reverses the animation back into the tile.
  */
 const Lightbox = ({ source, onClosed }: LightboxProps) => {
-    const [style, setStyle] = useState<CSSProperties>(() => rectStyle(source.getBoundingClientRect()));
+    const [openBox, setOpenBox] = useState<Box>(() => fullscreenBox(source));
     const [open, setOpen] = useState(false);
     const closing = useRef(false);
     const imageRef = useRef<HTMLImageElement>(null);
-    const closeFrame = useRef<number | null>(null);
+    const frame = useRef<number | null>(null);
+    // Where the image currently is on screen and how rounded, so closing can start mid-opening.
+    const current = useRef<{ box: Box; radius: number }>({ box: source.getBoundingClientRect(), radius: TILE_RADIUS });
 
-    /**
-     * Shrinks back into the tile frame by frame, re-measuring the tile every frame. The page
-     * is often still scrolling while this runs (scrolling is one way to close), so aiming at
-     * where the tile was when closing started would land in the wrong place.
-     */
-    const close = useCallback(() => {
+    /** Moves the image from where it is now towards `target()`, re-read every frame. */
+    const animate = useCallback((target: () => Box, toRadius: number, done?: () => void) => {
         const image = imageRef.current;
-        if (closing.current || !image) return;
-        closing.current = true;
-        setOpen(false);
-
-        const from = image.getBoundingClientRect();
-        // Position is driven below; only the corner rounding keeps its CSS transition.
-        image.style.transition = 'border-radius var(--lightbox-duration) ease';
+        if (!image) return;
+        if (frame.current !== null) cancelAnimationFrame(frame.current);
+        const from = current.current;
+        const open = fullscreenBox(source);
         const start = performance.now();
 
         const step = (now: number) => {
             const t = Math.min(1, (now - start) / ANIMATION_MS);
-            const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-            const to = source.getBoundingClientRect();
-            const mix = (a: number, b: number) => `${a + (b - a) * eased}px`;
-            image.style.top = mix(from.top, to.top);
-            image.style.left = mix(from.left, to.left);
-            image.style.width = mix(from.width, to.width);
-            image.style.height = mix(from.height, to.height);
+            const eased = ease(t);
+            const box = mixBox(from.box, target(), eased);
+            const radius = mix(from.radius, toRadius, eased);
+            current.current = { box, radius };
+            placeOver(image, open, box, radius);
             if (t < 1) {
-                closeFrame.current = requestAnimationFrame(step);
+                frame.current = requestAnimationFrame(step);
             } else {
-                closeFrame.current = null;
-                onClosed();
+                frame.current = null;
+                done?.();
             }
         };
-        closeFrame.current = requestAnimationFrame(step);
-    }, [source, onClosed]);
+        frame.current = requestAnimationFrame(step);
+    }, [source]);
+
+    /**
+     * Shrinks back into the tile, re-measuring the tile every frame. The page is often still
+     * scrolling while this runs (scrolling is one way to close), so aiming at where the tile
+     * was when closing started would land in the wrong place.
+     */
+    const close = useCallback(() => {
+        if (closing.current) return;
+        closing.current = true;
+        setOpen(false);
+        animate(() => source.getBoundingClientRect(), TILE_RADIUS, onClosed);
+    }, [animate, source, onClosed]);
 
     useEffect(() => () => {
-        if (closeFrame.current !== null) cancelAnimationFrame(closeFrame.current);
+        if (frame.current !== null) cancelAnimationFrame(frame.current);
     }, []);
 
-    // Grow from the tile once the starting position has been painted.
+    // Start over the tile (before the first paint), then grow to the open size.
+    useLayoutEffect(() => {
+        const image = imageRef.current;
+        if (!image) return;
+        placeOver(image, openBox, current.current.box, current.current.radius);
+    }, []);
+
     useEffect(() => {
-        let frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => {
-                setStyle(fullscreenStyle(source));
-                setOpen(true);
-            });
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [source]);
+        setOpen(true);
+        const open = fullscreenBox(source);
+        animate(() => open, OPEN_RADIUS);
+    }, [source, animate]);
 
     useEffect(() => {
         const startY = window.scrollY;
@@ -114,7 +143,15 @@ const Lightbox = ({ source, onClosed }: LightboxProps) => {
             if (touchStartY !== null && Math.abs(event.touches[0].clientY - touchStartY) > SCROLL_CLOSE_THRESHOLD) close();
         };
         const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
-        const onResize = () => { if (!closing.current) setStyle(fullscreenStyle(source)); };
+        const onResize = () => {
+            const image = imageRef.current;
+            if (closing.current || !image) return;
+            if (frame.current !== null) cancelAnimationFrame(frame.current);
+            const open = fullscreenBox(source);
+            current.current = { box: open, radius: OPEN_RADIUS };
+            setOpenBox(open);
+            placeOver(image, open, open, OPEN_RADIUS);
+        };
 
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('wheel', onWheel, { passive: true });
@@ -146,7 +183,8 @@ const Lightbox = ({ source, onClosed }: LightboxProps) => {
                 className="lightbox-image"
                 src={source.currentSrc || source.src}
                 alt={source.alt}
-                style={style}
+                // transformOrigin is set here as well as in the CSS: placeOver's maths depends on it.
+                style={{ top: openBox.top, left: openBox.left, width: openBox.width, height: openBox.height, transformOrigin: '0 0' }}
                 onClick={event => event.stopPropagation()}
             />
         </div>,
