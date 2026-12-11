@@ -6,7 +6,7 @@ import imageSizes from './imageSizes';
  * Paths are relative to the site root (e.g. "assets/images/albums/foo/01.jpg").
  */
 
-import { CommunicationsHillPeople, Person, UnionSquarePeople } from '@data/people';
+import { AnthroconCypressPeople, CommunicationsHillPeople, Person, PetalsAndScalesPeople, UnionSquarePeople } from '@data/people';
 
 export interface Photo {
     src: string;
@@ -90,6 +90,32 @@ export const albums: Album[] = [
         year: 2026,
         photos: createAlbum('communications-hill', 'communications-hill-', 28, CommunicationsHillPeople),
     },
+    {
+        id: 'dolores-park-album',
+        name: 'Dolores Park',
+        cover: 'assets/images/albums/dolores-park/dolores-park-4.jpg',
+        coverOffset: 10,
+        month: 8,
+        year: 2026,
+        photos: createAlbum('dolores-park', 'dolores-park-', 16, [[]]),
+    },
+    {
+        id: 'anthrocon-cypress-album',
+        name: 'Anthrocon Photoshoot',
+        cover: 'assets/images/albums/anthrocon-cypress/anthrocon-cypress-6.jpg',
+        month: 7,
+        year: 2026,
+        photos: createAlbum('anthrocon-cypress', 'anthrocon-cypress-', 11, AnthroconCypressPeople),
+    },
+    {
+        id: 'petals-and-scales-album',
+        name: 'Petals and Scales',
+        cover: 'assets/images/albums/petals-and-scales/petals-and-scales-14.jpg',
+        coverOffset: -10,
+        month: 1,
+        year: 2026,
+        photos: createAlbum('petals-and-scales', 'petals-and-scales-', 19, PetalsAndScalesPeople),
+    }
 ];
 
 /**

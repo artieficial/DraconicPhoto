@@ -7,30 +7,49 @@ export interface Person {
 
 export interface People {
     ahcer: Person;
+    archer: Person;
     arx: Person;
     auz: Person;
     bendo: Person;
+    bingsu: Person;
+    cam: Person;
     caol: Person;
     cypress: Person;
     dekks: Person;
     dragony: Person;
     driud: Person;
+    duul: Person;
+    hiro: Person;
+    jei: Person;
+    kepler: Person;
+    kilte: Person;
+    maka: Person;
     mallow: Person;
+    mei: Person;
+    miki: Person;
     milo: Person;
     naomi: Person;
+    pip: Person;
     rakkarn: Person;
     raleigh: Person;
     reiken: Person;
+    rishin: Person;
     sora: Person;
     sorrel: Person;
     starburst: Person;
     vee: Person;
+    vergil: Person;
+    zarafa: Person;
 }
 
 const PeopleData: People = {
     ahcer: {
         name: 'Ahcer',
         link: 'https://www.furtrack.com/index/ahcer',
+    },
+    archer: {
+        name: 'Archer',
+        link: 'https://www.furtrack.com/index/archer_(red_panda)',
     },
     arx: {
         name: 'Arx',
@@ -43,6 +62,14 @@ const PeopleData: People = {
     bendo: {
         name: 'Bendo',
         link: 'https://www.furtrack.com/index/bendo',
+    },
+    bingsu: {
+        name: 'Bingsu',
+        link: 'https://www.furtrack.com/index/bingsu',
+    },
+    cam: {
+        name: 'Cam',
+        link: 'https://www.furtrack.com/index/cam_(dog)',
     },
     caol: {
         name: 'Caol',
@@ -64,9 +91,41 @@ const PeopleData: People = {
         name: 'Driud',
         link: 'https://www.furtrack.com/index/driud',
     },
+    duul: {
+        name: 'Duul',
+        link: 'https://www.furtrack.com/index/duuligan',
+    },
+    hiro: {
+        name: 'Hiro',
+        link: 'https://www.furtrack.com/index/hiro_(chimera)',
+    },
+    kepler: {
+        name: 'Kepler',
+        link: 'https://www.furtrack.com/index/kepler_(fox)',
+    },
+    jei: {
+        name: 'Jei',
+        link: 'https://www.furtrack.com/index/jei',
+    },
+    kilte: {
+        name: 'Kilte',
+        link: 'https://www.furtrack.com/index/kilte',
+    },
+    maka: {
+        name: 'Maka',
+        link: 'https://www.furtrack.com/index/maka_(manokit)',
+    },
     mallow: {
         name: 'Mallow',
         link: 'https://www.furtrack.com/index/dutchmallowdragon',
+    },
+    mei: {
+        name: 'Mei',
+        link: 'https://www.furtrack.com/index/meiwoof',
+    },
+    miki: {
+        name: 'Miki',
+        link: 'https://www.furtrack.com/index/miki',
     },
     milo: {
         name: 'Milo',
@@ -75,6 +134,10 @@ const PeopleData: People = {
     naomi: {
         name: 'Naomi',
         link: 'https://www.furtrack.com/index/naomi_bun',
+    },
+    pip: {
+        name: 'Pip',
+        link: 'https://www.furtrack.com/index/pip_malamute',
     },
     raleigh: {
         name: 'Raleigh',
@@ -87,6 +150,10 @@ const PeopleData: People = {
     reiken: {
         name: 'Reiken',
         link: 'https://www.furtrack.com/index/reiken',
+    },
+    rishin: {
+        name: 'Rishin',
+        link: 'https://www.furtrack.com/index/rishin',
     },
     sora: {
         name: 'Sora',
@@ -104,7 +171,18 @@ const PeopleData: People = {
         name: 'Vee',
         link: 'https://www.furtrack.com/index/vee_(cow)',
     },
+    vergil: {
+        name: 'Vergil',
+        link: 'https://www.furtrack.com/index/vergil_(sergal)',
+    },
+    zarafa: {
+        name: 'Zarafa',
+        link: 'https://www.furtrack.com/index/zarafa',
+    },
 };
+
+const IndividualPhotoshoot = (count: number, person: Person): Person[][] =>
+    Array.from({ length: count }, () => [person]);
 
 export const UnionSquarePeople: Person[][] = [
     [PeopleData.arx, PeopleData.dragony, PeopleData.milo, PeopleData.naomi, PeopleData.vee],
@@ -166,5 +244,46 @@ export const CommunicationsHillPeople: Person[][] = [
     [PeopleData.naomi],
     [PeopleData.caol, PeopleData.naomi],
     [PeopleData.auz, PeopleData.ahcer, PeopleData.caol, PeopleData.cypress, PeopleData.dekks, PeopleData.mallow, PeopleData.naomi, PeopleData.raleigh, PeopleData.reiken, PeopleData.sora, PeopleData.starburst, PeopleData.vee],
+]
+
+export const DoloresParkPeople: Person[][] = [
+    [PeopleData.vergil],
+    [PeopleData.archer],
+    [PeopleData.archer, PeopleData.vergil],
+    [PeopleData.archer],
+    [PeopleData.archer, PeopleData.bingsu, PeopleData.cypress, PeopleData.vergil],
+    [PeopleData.miki],
+    [PeopleData.cypress],
+    [PeopleData.bendo],
+    [PeopleData.miki],
+    [PeopleData.kilte, PeopleData.miki, PeopleData.milo, PeopleData.vergil],
+    [PeopleData.archer],
+    [PeopleData.auz, PeopleData.milo, PeopleData.vee],
+    [PeopleData.vergil],
+    [PeopleData.auz, PeopleData.vee]
+]
+
+export const AnthroconCypressPeople: Person[][] = IndividualPhotoshoot(11, PeopleData.cypress);
+
+export const PetalsAndScalesPeople: Person[][] = [
+    [PeopleData.maka],
+    [PeopleData.jei, PeopleData.mei],
+    [PeopleData.auz],
+    [PeopleData.pip],
+    [PeopleData.vee],
+    [PeopleData.rishin],
+    [PeopleData.rakkarn],
+    [PeopleData.rishin, PeopleData.zarafa],
+    [PeopleData.duul],
+    [PeopleData.zarafa],
+    [PeopleData.kepler],
+    [PeopleData.kepler],
+    [PeopleData.cam],
+    [PeopleData.cam],
+    [PeopleData.hiro],
+    [PeopleData.duul],
+    [PeopleData.zarafa],
+    [PeopleData.duul],
+    [PeopleData.kepler],
 ]
 
