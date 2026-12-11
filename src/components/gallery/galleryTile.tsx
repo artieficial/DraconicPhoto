@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 
 import { Photo, photoSize } from '@data/albums';
 import { TabSide } from '@/components/albums/albumTile';
-import { useSwipeReveal } from '@/components/revealTile/useSwipeReveal';
+import { useTouchScreen } from '@/components/revealTile/useTouchScreen';
 
 interface GalleryTileProps {
     photo: Photo;
@@ -18,8 +18,10 @@ interface GalleryTileProps {
  *
  * Styled like the album tiles on the home page: hovering pulls the photo back from one side,
  * uncovering who is in it (links to their social media) underneath. Photos with nothing to
- * show stay put. On touch screens a sideways swipe opens and closes the details instead (see
- * useSwipeReveal). Clicking the photo opens it in the lightbox.
+ * show stay put. Clicking the photo opens it in the lightbox.
+ *
+ * On touch screens the photo already fills the screen width, so the lightbox wouldn't enlarge
+ * it: a tap opens and closes the details instead.
  */
 const GalleryTile = ({ photo, tabSide = 'right', inLightbox, onOpen }: GalleryTileProps) => {
     const tileRef = useRef<HTMLDivElement>(null);
@@ -58,13 +60,21 @@ const GalleryTile = ({ photo, tabSide = 'right', inLightbox, onOpen }: GalleryTi
 
     const people = photo.people ?? [];
     const hasDetails = people.length > 0 || !!photo.description;
-    const revealed = useSwipeReveal(tileRef, tabSide, hasDetails);
+    const touchScreen = useTouchScreen();
+    const [revealed, setRevealed] = useState(false);
+
+    const onTileClick = (event: MouseEvent) => {
+        // Links in the details open as usual, without closing the details behind them.
+        if (!touchScreen || !hasDetails || (event.target as HTMLElement).closest('a')) return;
+        setRevealed(open => !open);
+    };
 
     return (
         <div
             ref={tileRef}
             className={`reveal-tile gallery-tile reveal-${tabSide} ${hasDetails ? 'revealable' : ''} ${revealed ? 'revealed' : ''}`}
             style={{ aspectRatio }}
+            onClick={onTileClick}
         >
             {hasDetails && (
                 <div className="reveal-tile-panel">
@@ -97,7 +107,7 @@ const GalleryTile = ({ photo, tabSide = 'right', inLightbox, onOpen }: GalleryTi
                         alt={photo.alt ?? ''}
                         decoding="async"
                         onLoad={onLoad}
-                        onClick={() => loaded && imageRef.current && onOpen(imageRef.current)}
+                        onClick={() => !touchScreen && loaded && imageRef.current && onOpen(imageRef.current)}
                     />
                 )}
             </div>

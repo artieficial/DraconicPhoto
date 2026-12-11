@@ -115,8 +115,7 @@ html::-webkit-scrollbar {
  * hover the photo pulls back from one side, keeping all four rounded corners, so the
  * description looks like it was underneath the photo all along. Add `revealable` to enable
  * the reveal, and `reveal-right` / `reveal-left` for the side the description is on.
- * Touch screens have no hover: there the panel opens on a swipe, which adds `revealed`
- * (see useSwipeReveal.ts).
+ * Touch screens have no hover: there a tap opens the panel by adding `revealed`.
  *
  * The photo frame animates its width (overflow + border-radius + box-shadow) rather than a
  * clip-path under a filter: re-filtering a clipped layer every frame made tiles flicker.
@@ -137,8 +136,6 @@ html::-webkit-scrollbar {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Sideways finger movement on a tile is a swipe for its panel, not a page gesture. */
-.reveal-tile.revealable { touch-action: pan-y pinch-zoom; }
 
 .reveal-tile-photo {
   position: absolute;
@@ -188,7 +185,7 @@ html::-webkit-scrollbar {
 .reveal-right .reveal-tile-panel { right: 0; transform: translateX(-1.5rem); }
 .reveal-left .reveal-tile-panel { left: 0; transform: translateX(1.5rem); }
 
-/* Open: swiped open (touch), keyboard focus, or (with a mouse) hovered. Hover and focus-within
+/* Open: tapped open (touch), keyboard focus, or (with a mouse) hovered. Hover and focus-within
    only count with a mouse, as touch screens fake a hover on tap and focus tapped links. */
 .reveal-tile.revealable:is(.revealed, :focus-visible) .reveal-tile-photo {
   width: calc(100% - var(--panel-width));

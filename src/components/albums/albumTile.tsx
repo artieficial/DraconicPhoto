@@ -1,8 +1,8 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Album, formatAlbumDate } from '@data/albums';
-import { useSwipeReveal } from '@/components/revealTile/useSwipeReveal';
+import { useTouchScreen } from '@/components/revealTile/useTouchScreen';
 
 export type TabSide = 'left' | 'right';
 
@@ -14,16 +14,22 @@ interface AlbumTileProps {
 
 /**
  * Hovering the tile pulls the photo back from the chosen side (it keeps its rounded corners),
- * uncovering the album name and date underneath, and blurs and zooms the photo. On touch
- * screens a sideways swipe does the same (see useSwipeReveal).
+ * uncovering the album name and date underneath, and blurs and zooms the photo. Touch
+ * screens can't hover, so there the first tap uncovers the name and date and the next opens
+ * the album.
  */
 const AlbumTile = ({ album, tabSide = 'right' }: AlbumTileProps) => {
-    const tileRef = useRef<HTMLAnchorElement>(null);
-    const revealed = useSwipeReveal(tileRef, tabSide);
+    const touchScreen = useTouchScreen();
+    const [revealed, setRevealed] = useState(false);
 
     return <Link
-        ref={tileRef}
         to={`/album/${album.id}`}
+        onClick={event => {
+            if (touchScreen && !revealed) {
+                event.preventDefault();
+                setRevealed(true);
+            }
+        }}
         className={`reveal-tile revealable album-tile reveal-${tabSide} ${revealed ? 'revealed' : ''}`}
         aria-label={`${album.name}, ${formatAlbumDate(album)}`}
     >
