@@ -3,6 +3,20 @@ const BundleAnalyzerPlugin = require("webpack-bundle-analyzer").BundleAnalyzerPl
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const TsconfigPathsPlugin = require("tsconfig-paths-webpack-plugin");
+const fs = require("fs");
+
+// Album ids from src/data/albums.ts (each album's `id: '...'`). Every album gets its own copy
+// of index.html at album/<id>/index.html, so /album/<id> is a real page on static hosting.
+const albumIds = [...fs.readFileSync(path.resolve(__dirname, "src/data/albums.ts"), "utf8")
+  .matchAll(/\bid:\s*['"`]([^'"`]+)['"`]/g)].map(match => match[1]);
+if (albumIds.length === 0) {
+  throw new Error("webpack.config.js: found no album ids in src/data/albums.ts, so no album pages would be built.");
+}
+const page = filename => new HtmlWebpackPlugin({
+  favicon: "./src/favicon.ico",
+  filename,
+  template: "./src/index.html",
+});
 
 module.exports = {
   entry: "./src/index.tsx",
@@ -11,6 +25,7 @@ module.exports = {
     filename: '[name].bundle.js', 
     chunkFilename: '[name].chunk.js',
     clean: true,
+    publicPath: "/",
   },
   module: {
     rules: [
@@ -52,13 +67,13 @@ module.exports = {
     static: path.join(__dirname, "dist"),
     compress: true,
     port: 4000,
+    historyApiFallback: true, // serve index.html for /album/<id> during development
   },
   plugins: [
-    new HtmlWebpackPlugin({
-      favicon: "./src/favicon.ico",
-      filename: "index.html",
-      template: "./src/index.html",
-    }),
+    page("index.html"),
+    // GitHub Pages serves 404.html for unknown paths; the app then shows its 404 page.
+    page("404.html"),
+    ...albumIds.map(id => page(`album/${id}/index.html`)),
     new CopyWebpackPlugin({
       patterns: [
         { from: "assets/images", to: "assets/images" }, // Copy all files from src/assets to dist/assets

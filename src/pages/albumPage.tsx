@@ -1,23 +1,17 @@
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import Banner from '@body/banner';
 import Gallery from '@/components/gallery/gallery';
 import { findAlbum, formatAlbumDate } from '@data/albums';
+import NotFound from './notFound';
 
 const AlbumPage = () => {
     const { id } = useParams();
     const album = findAlbum(id);
     const headerImages = useMemo(() => (album ? [album.header ?? album.cover] : []), [album]);
 
-    if (!album) {
-        return (
-            <div className="vh-100 d-flex flex-column align-items-center justify-content-center text-light">
-                <h1 className="mb-3">Album not found</h1>
-                <Link to="/" className="link-light">Back to all albums</Link>
-            </div>
-        );
-    }
+    if (!album) return <NotFound />;
 
     return (
         <>
