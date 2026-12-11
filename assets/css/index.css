@@ -315,12 +315,13 @@ html::-webkit-scrollbar {
   position: fixed;
   inset: 0;
   z-index: 1060;
-  background: rgba(0, 0, 0, 0);
-  transition: background-color var(--lightbox-duration) ease;
+  opacity: 0;
+  background-color: rgba(0, 0, 0);
+  transition: opacity var(--lightbox-duration) ease;
   cursor: zoom-out;
 }
 
-.lightbox.open { background: rgba(0, 0, 0, 0.85); }
+.lightbox.open { opacity: 0.85; }
 
 .lightbox-image {
   position: fixed;
@@ -330,4 +331,5 @@ html::-webkit-scrollbar {
      is drawn once at full quality and doesn't re-sharpen when the animation ends. */
   transform-origin: 0 0;
   will-change: transform;
+  z-index: 1061; /* above the lightbox background, but below the header (1070) */
 }

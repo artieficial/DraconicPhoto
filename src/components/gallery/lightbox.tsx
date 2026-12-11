@@ -170,14 +170,16 @@ const Lightbox = ({ source, onClosed }: LightboxProps) => {
     }, [source, close]);
 
     return createPortal(
-        <div
-            className={`lightbox ${open ? 'open' : ''}`}
-            style={{ '--lightbox-duration': `${ANIMATION_MS}ms` } as CSSProperties}
-            onClick={close}
-            role="dialog"
-            aria-modal="true"
-            aria-label={source.alt || 'Photo'}
-        >
+        <div>
+            <div
+                className={`lightbox ${open ? 'open' : ''}`}
+                style={{ '--lightbox-duration': `${ANIMATION_MS}ms` } as CSSProperties}
+                onClick={close}
+                role="dialog"
+                aria-modal="true"
+                aria-label={source.alt || 'Photo'}
+            >
+            </div>
             <img
                 ref={imageRef}
                 className="lightbox-image"
